@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>调试版本</title>
+    <style>
+        body { margin: 0; padding: 20px; font-family: Arial, sans-serif; }
+        #app { border: 1px solid #ccc; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 10px; background: #f5f5f5; }
+    </style>
+</head>
+<body>
+    <h1>调试版本</h1>
+    <div id="app">
+        <div class="test-section">
+            <h3>1. 库加载测试</h3>
+            <p>Vue: {{ typeof Vue !== 'undefined' ? '✅ 已加载' : '❌ 未加载' }}</p>
+            <p>Element Plus: {{ typeof ElementPlus !== 'undefined' ? '✅ 已加载' : '❌ 未加载' }}</p>
+        </div>
+
+        <div class="test-section">
+            <h3>2. 数据测试</h3>
+            <p>承运商数量: {{ carriers.length }}</p>
+            <p>POI数量: {{ pois.length }}</p>
+            <p>路线数量: {{ routes.length }}</p>
+        </div>
+
+        <div class="test-section">
+            <h3>3. 车辆使用率</h3>
+            <div v-if="vehicleUtilization">
+                <p>业务时间占比: {{ vehicleUtilization.businessRate }}%</p>
+                <p>车辆利用率: {{ vehicleUtilization.utilizationRate }}%</p>
+            </div>
+            <div v-else>
+                <p>❌ 未计算</p>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>4. 筛选测试</h3>
+            <el-select v-model="selectedCarrier" placeholder="请选择承运商" @change="onFilterChange">
+                <el-option
+                    v-for="carrier in carriers"
+                    :key="carrier.id"
+                    :label="carrier.name"
+                    :value="carrier.id">
+                </el-option>
+            </el-select>
+        </div>
+
+        <div class="test-section">
+            <h3>5. 弹窗测试</h3>
+            <el-button @click="testDialog">打开测试弹窗</el-button>
+            <el-dialog v-model="showPoiDetail" title="测试弹窗" width="500px">
+                <p>弹窗内容测试</p>
+            </el-dialog>
+        </div>
+    </div>
+
+    <!-- Vue 3 -->
+    <script src="https://unpkg.com/vue@3.3.11/dist/vue.global.js"></script>
+    <!-- Element Plus -->
+    <script src="https://unpkg.com/element-plus@2.4.4/dist/index.full.js"></script>
+    <!-- 应用脚本 -->
+    <script src="js/constants.js"></script>
+    <script src="js/mockData.js"></script>
+    <script src="js/poiClassifier.js"></script>
+
+    <script>
+        const { createApp } = Vue;
+
+        const app = createApp({
+            data() {
+                return {
+                    selectedCarrier: 'carrier1',
+                    carriers: MOCK_CARRIERS,
+                    pois: [],
+                    routes: [],
+                    vehicleUtilization: null,
+                    showPoiDetail: false
+                };
+            },
+            mounted() {
+                console.log('应用已挂载');
+                this.loadData();
+            },
+            methods: {
+                loadData() {
+                    this.pois = generateMockPOIs(this.selectedCarrier);
+                    this.pois.forEach(poi => {
+                        poi.businessType = classifyPOIBusiness(poi);
+                    });
+                    this.routes = generateMockRoutes(this.selectedCarrier);
+                    this.vehicleUtilization = calculateVehicleUtilization(this.pois);
+                    console.log('数据加载完成', {
+                        pois: this.pois.length,
+                        routes: this.routes.length,
+                        utilization: this.vehicleUtilization
+                    });
+                },
+                onFilterChange() {
+                    console.log('筛选变化:', this.selectedCarrier);
+                    this.loadData();
+                },
+                testDialog() {
+                    this.showPoiDetail = true;
+                    console.log('打开弹窗');
+                }
+            }
+        });
+
+        app.use(ElementPlus);
+        app.mount('#app');
+        console.log('Vue应用已启动');
+    </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试页面</title>
+    <script>
+        // 测试各个库是否正确加载
+        window.addEventListener('load', function() {
+            console.log('页面加载完成');
+            console.log('Vue:', typeof Vue);
+            console.log('ElementPlus:', typeof ElementPlus);
+            console.log('L (Leaflet):', typeof L);
+            console.log('echarts:', typeof echarts);
+        });
+    </script>
+</head>
+<body>
+    <h1>库加载测试</h1>
+    <div id="test"></div>
+
+    <!-- Vue 3 -->
+    <script src="https://unpkg.com/vue@3.3.11/dist/vue.global.js"></script>
+
+    <!-- Element Plus -->
+    <script src="https://unpkg.com/element-plus@2.4.4/dist/index.full.js"></script>
+
+    <!-- Leaflet -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- ECharts -->
+    <script src="https://unpkg.com/echarts@5.4.3/dist/echarts.min.js"></script>
+
+    <script>
+        console.log('所有脚本加载完成');
+        console.log('Vue:', typeof Vue);
+        console.log('ElementPlus:', typeof ElementPlus);
+        console.log('L (Leaflet):', typeof L);
+        console.log('echarts:', typeof echarts);
+    </script>
+</body>
+</html>
